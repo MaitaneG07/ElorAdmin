@@ -1,0 +1,191 @@
+@if (cargando) {
+  <div style="text-align: center; padding: 50px;">
+    <h2>Cargando panel...</h2>
+  </div>
+} @else {
+  @if(user?.tipo_id == 3 || user?.tipo_id == '3') {
+    <div class="container" style="padding: 20px;">
+      
+      
+      <div class="profile-header" style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 5px solid #007bff; margin-bottom: 20px;">
+        <h1 style="margin-top: 0;">Panel del Profesor</h1>
+        <p><strong>Nombre:</strong> {{ user?.nombre }}</p>
+        <p><strong>Apellido:</strong> {{ user?.apellidos }}</p>
+        <p><strong>Email:</strong> {{ user?.email }}</p>
+        <p><strong>DNI:</strong> {{ user?.dni }}</p>
+      </div>
+
+      <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eee;">
+
+      <div class="horarios-section" style="margin-top: 20px;">
+        <h2 style="color: #333; margin-bottom: 15px;">📅 Mi Horario Semanal</h2>
+
+        @if (horarios && horarios.length > 0) {
+          <div style="overflow-x: auto; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 8px;">
+            <table style="border-collapse: collapse; background: white; text-align: center; margin: auto;">
+              <thead>
+                <tr style="background: #007bff; color: white;">
+                  <th style="padding: 15px; border: 1px solid #dee2e6; width: 150px;">SESIÓN</th>
+                  @for (dia of diasSemana; track dia) {
+                    <th style="padding: 15px; border: 1px solid #dee2e6; width: 150px;">{{ dia }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (hora of sesiones; track hora) {
+                  <tr>
+                    <td style="padding: 10px; font-weight: bold; background: #f8f9fa; border: 1px solid #dee2e6; color: #555; width: 150px; height: 100px;">
+                      <div style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                        {{ hora }}ª
+                      </div>
+                    </td>
+                    
+                    @for (dia of diasSemana; track dia) {
+                      @let clase = obtenerClase(dia, hora);
+                      <td style="padding: 10px; border: 1px solid #dee2e6; width: 150px; height: 100px; vertical-align: top;">
+                        @if (clase) {
+                          <div style="background: #e7f3ff; border-left: 4px solid #007bff; padding: 8px; border-radius: 4px; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; box-sizing: border-box;">
+                            <span style="font-weight: bold; color: #0056b3; font-size: 0.9em; line-height: 1.2;">
+                              {{ clase.nombre_modulo }}
+                            </span>
+                            <small style="margin-top: 5px; color: #666; font-weight: 500;">
+                              📍 {{ clase.aula || 'S/A' }}
+                            </small>
+                          </div>
+                        } @else {
+                          <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #ccc; font-size: 1.2em;">
+                            -
+                          </div>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div style="background: #fff3cd; padding: 20px; text-align: center; border-radius: 8px; border: 1px solid #ffeeba; color: #856404;">
+            ⚠️ No tienes horarios asignados para este perfil (ID: {{ user?.id }}).
+          </div>
+        }
+      </div> 
+    </div>
+
+  } @else {
+    <div style="padding: 50px; color: #dc3545; text-align: center; background: #f8d7da; margin: 20px; border-radius: 8px;">
+      <h2>Acceso denegado</h2>
+      <p>Se requiere perfil de Profesor (Tipo 3).</p>
+    </div>
+  }
+
+<hr style="margin: 40px 0; border: 0; border-top: 2px solid #eee;">
+
+<div class="search-section" style="margin-top: 30px;">
+  <h2 style="color: #333; margin-bottom: 20px;">🔍 Directorio de Usuarios</h2>
+  
+  <div style="background: white; padding: 20px; border-radius: 8px; shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #dee2e6;">
+    <div class="row" style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 250px;">
+        <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #555;">Buscar por nombre o apellido:</label>
+        <input type="text" 
+               class="form-control" 
+               placeholder="Ej: Juan Pérez..." 
+               [(ngModel)]="filtroBusqueda" 
+               (input)="buscarUsuarios()"
+               style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #ccc;">
+      </div>
+      
+      <div style="width: 200px;">
+        <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #555;">Filtrar por tipo:</label>
+        <select class="form-select" 
+                [(ngModel)]="filtroTipoUser" 
+                (change)="buscarUsuarios()"
+                style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #ccc;">
+          <option value="todos">Todos</option>
+          <option value="3">Profesores</option>
+          <option value="4">Alumnos</option>
+        </select>
+      </div>
+    </div>
+
+    @if (usuariosFiltrados.length > 0) {
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+          <thead>
+            <tr style="background: #f1f1f1; text-align: left;">
+              <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Nombre</th>
+              <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Email</th>
+              <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Rol</th>
+              <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of usuariosFiltrados; track u.id) {
+              <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 12px;">{{ u.nombre }} {{ u.apellidos }}</td>
+                <td style="padding: 12px; color: #007bff;">{{ u.email }}</td>
+                <td style="padding: 12px;">
+                  <span [style.background]="u.tipo_id == 3 ? '#e3f2fd' : '#f1f8e9'"
+                        [style.color]="u.tipo_id == 3 ? '#0d47a1' : '#33691e'"
+                        style="padding: 4px 8px; border-radius: 12px; font-size: 0.85em; font-weight: bold;">
+                    {{ u.tipo_id == 3 ? 'Profesor' : 'Alumno' }}
+                  </span>
+                </td>
+                <td style="padding: 12px;">
+                  <button (click)="contactarUser(u)" 
+                          style="background: #007bff; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">
+                    Ver Perfil
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div style="text-align: center; padding: 20px; color: #999;">
+        No se han encontrado usuarios con esos criterios.
+      </div>
+    }
+  </div>
+</div>
+@if (mostrarModal && usuarioSeleccionado) {
+  <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;">
+    <div style="background: white; width: 90%; max-width: 500px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.2); animation: fadeIn 0.3s ease;">
+      
+      <div style="background: #007bff; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="margin: 0; font-size: 1.25rem;">Ficha de Usuario</h3>
+        <button (click)="cerrarModal()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+      </div>
+
+      <div style="padding: 25px;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <div style="width: 80px; height: 80px; background: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 2rem; color: #adb5bd;">
+            {{ usuarioSeleccionado.nombre[0] }}{{ usuarioSeleccionado.apellidos[0] }}
+          </div>
+          <h4 style="margin: 0; color: #333;">{{ usuarioSeleccionado.nombre }} {{ usuarioSeleccionado.apellidos }}</h4>
+          <span style="color: #6c757d; font-size: 0.9rem;">{{ usuarioSeleccionado.tipo_id == 3 ? 'Profesor' : 'Alumno' }}</span>
+        </div>
+
+        <div style="border-top: 1px solid #eee; padding-top: 15px;">
+          <p style="margin: 8px 0;"><strong>📧 Email:</strong> <span style="color: #007bff;">{{ usuarioSeleccionado.email }}</span></p>
+          <p style="margin: 8px 0;"><strong>🆔 DNI:</strong> {{ usuarioSeleccionado.dni || 'No disponible' }}</p>
+          <p style="margin: 8px 0;"><strong>🏢 Centro:</strong> Elorrieta-Erreka Mari</p>
+        </div>
+      </div>
+
+      <div style="background: #f8f9fa; padding: 15px; text-align: right; border-top: 1px solid #eee;">
+        <button (click)="cerrarModal()" style="background: #6c757d; color: white; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}
+
+<style>
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+}

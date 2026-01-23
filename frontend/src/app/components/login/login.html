@@ -1,0 +1,24 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <img src="./assets/logoElorrieta.png" alt="Logo Elorrieta" class="logo">
+    <h1>ElorAdmin</h1>
+
+    <form>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" [(ngModel)]="usuario.email" class="form-control mb-2" placeholder="Introduce tu email">
+      </div>
+
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" name="password" [(ngModel)]="usuario.password" class="form-control mb-2" placeholder="********">
+      </div>
+
+      <button type="button" (click)="onSubmit()" class="btn-login">Entrar</button>
+    </form>
+
+    @if (errorMessage) {
+      <p class="error-msg">{{ errorMessage }}</p>
+    }
+  </div>
+</div>

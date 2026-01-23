@@ -1,0 +1,10 @@
+/* Fuerza al contenedor del mapa a tener dimensiones */
+#mapa-leaflet {
+  display: block;
+  background-color: #eee; /* Color de fondo mientras carga */
+}
+
+#mapa-detalle {
+  margin-top: 20px;
+  border: 1px solid #ddd;
+}
