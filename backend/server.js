@@ -57,7 +57,7 @@ app.get('/api/stats', (req, res) => {
 
 // CRUD USUARIOS
 app.get('/users', (req, res) => {
-  const sql = "SELECT id, email, nombre, apellidos, tipo_id FROM users"; 
+  const sql = "SELECT id, email, nombre, apellidos, tipo_id, dni FROM users"; 
   db.query(sql, (err, results) => {
     if (err) return res.status(500).json(err);
     res.json(results);
