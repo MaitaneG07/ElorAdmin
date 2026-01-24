@@ -1,0 +1,236 @@
+<div class="container py-5">
+  @if (cargando) {
+    <!-- Loading state -->
+    <div style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
+      <div style="text-align: center;">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p style="margin-top: 15px; color: #6c757d;">Cargando información del alumno...</p>
+      </div>
+    </div>
+  }
+
+  @if (!cargando && alumno) {
+    <!-- Tarjeta principal del alumno -->
+    <div style="max-width: 1200px; margin: 0 auto;">
+      <!-- Header de bienvenida -->
+      <div style="text-align: center; margin-bottom: 30px;">
+        <p style="color: #6c757d; font-size: 1.1rem;">Perfil de Estudiante</p>
+      </div>
+
+      <!-- Tarjeta profesional -->
+      <div class="card-profesional">
+        <!-- Sección de avatar y nombre -->
+        <div style="text-align: center; padding: 40px 30px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px 12px 0 0;">
+          <div class="avatar-container">
+            {{ obtenerIniciales() }}
+          </div>
+          <h2 style="margin: 15px 0 5px; font-size: 1.8rem; font-weight: 600;">
+            {{ alumno.nombre }} {{ alumno.apellidos }}
+          </h2>
+          <span style="background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; display: inline-block;">
+            🎓 Alumno
+          </span>
+        </div>
+
+        <!-- Información personal -->
+        <div style="padding: 30px;">
+          <h3 style="color: #333; font-size: 1.3rem; margin-bottom: 20px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+            Información Personal
+          </h3>
+          
+          <div class="info-grid">
+            <!-- Email -->
+            <div class="info-item">
+              <div class="info-icon" style="background: #e3f2fd;">📧</div>
+              <div>
+                <p class="info-label">Correo Electrónico</p>
+                <p class="info-value">{{ alumno.email || 'No disponible' }}</p>
+              </div>
+            </div>
+
+            <!-- Username -->
+            <div class="info-item">
+              <div class="info-icon" style="background: #f3e5f5;">👤</div>
+              <div>
+                <p class="info-label">Usuario</p>
+                <p class="info-value">{{ alumno.username || 'No disponible' }}</p>
+              </div>
+            </div>
+
+            <!-- DNI -->
+            <div class="info-item">
+              <div class="info-icon" style="background: #fff3e0;">🆔</div>
+              <div>
+                <p class="info-label">DNI</p>
+                <p class="info-value">{{ alumno.dni || 'No disponible' }}</p>
+              </div>
+            </div>
+
+            <!-- Dirección -->
+            <div class="info-item">
+              <div class="info-icon" style="background: #e8f5e9;">🏠</div>
+              <div>
+                <p class="info-label">Dirección</p>
+                <p class="info-value">{{ alumno.direccion || 'No disponible' }}</p>
+              </div>
+            </div>
+
+            <!-- Teléfono 1 -->
+            <div class="info-item">
+              <div class="info-icon" style="background: #fce4ec;">📱</div>
+              <div>
+                <p class="info-label">Teléfono Principal</p>
+                <p class="info-value">{{ alumno.telefono1 || 'No disponible' }}</p>
+              </div>
+            </div>
+
+            <!-- Teléfono 2 -->
+            <div class="info-item">
+              <div class="info-icon" style="background: #e0f2f1;">☎️</div>
+              <div>
+                <p class="info-label">Teléfono Secundario</p>
+                <p class="info-value">{{ alumno.telefono2 || 'No disponible' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Información académica -->
+          <h3 style="color: #333; font-size: 1.3rem; margin: 30px 0 20px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+            Información Académica
+          </h3>
+
+          <div class="info-grid">
+            <!-- Centro educativo -->
+            <div class="info-item">
+              <div class="info-icon" style="background: #ede7f6;">🏫</div>
+              <div>
+                <p class="info-label">Centro Educativo</p>
+                <p class="info-value">Elorrieta-Erreka Mari</p>
+              </div>
+            </div>
+
+            <!-- Fecha de registro -->
+            <div class="info-item">
+              <div class="info-icon" style="background: #fff9c4;">📅</div>
+              <div>
+                <p class="info-label">Fecha de Registro</p>
+                <p class="info-value">{{ formatearFecha(alumno.created_at) }}</p>
+              </div>
+            </div>
+
+            <!-- Última actualización -->
+            <div class="info-item">
+              <div class="info-icon" style="background: #e1f5fe;">🔄</div>
+              <div>
+                <p class="info-label">Última Actualización</p>
+                <p class="info-value">{{ formatearFecha(alumno.updated_at) }}</p>
+              </div>
+            </div>
+
+            <!-- ID de usuario -->
+            <div class="info-item">
+              <div class="info-icon" style="background: #f1f8e9;">🔢</div>
+              <div>
+                <p class="info-label">ID de Usuario</p>
+                <p class="info-value">#{{ alumno.id }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer de la tarjeta -->
+        <div style="background: #f8f9fa; padding: 20px 30px; border-radius: 0 0 12px 12px; border-top: 1px solid #dee2e6;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <p style="margin: 0; color: #6c757d; font-size: 0.9rem;">
+              ℹ️ Última actualización: {{ formatearFecha(alumno.updated_at) }}
+            </p>
+            <button 
+              class="btn-accion" 
+              style="background: #667eea;"
+              (click)="toggleHorarios()">
+              {{ mostrarHorarios ? '❌ Ocultar Horarios' : '📅 Ver Horarios' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección de Horarios (Expandible) -->
+      @if (mostrarHorarios) {
+        <div class="horarios-container" style="margin-top: 30px; animation: fadeIn 0.3s ease;">
+          <h2 style="color: #333; margin-bottom: 20px; text-align: center;">📅 Mi Horario Semanal</h2>
+
+          @if (cargandoHorarios) {
+            <div style="text-align: center; padding: 40px;">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando horarios...</span>
+              </div>
+              <p style="margin-top: 10px; color: #6c757d;">Cargando horarios...</p>
+            </div>
+          } @else if (horarios && horarios.length > 0) {
+            <div style="overflow-x: auto; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 8px;">
+              <table style="width: 100%; border-collapse: collapse; background: white; text-align: center;">
+                <thead>
+                  <tr style="background: #667eea; color: white;">
+                    <th style="padding: 15px; border: 1px solid #dee2e6; width: 150px;">SESIÓN</th>
+                    @for (dia of diasSemana; track dia) {
+                      <th style="padding: 15px; border: 1px solid #dee2e6; min-width: 150px;">{{ dia }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (hora of sesiones; track hora) {
+                    <tr>
+                      <td style="padding: 10px; font-weight: bold; background: #f8f9fa; border: 1px solid #dee2e6; color: #555; height: 100px;">
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                          {{ hora }}ª
+                        </div>
+                      </td>
+                      
+                      @for (dia of diasSemana; track dia) {
+                        @let clase = obtenerClase(dia, hora);
+                        <td style="padding: 10px; border: 1px solid #dee2e6; height: 100px; vertical-align: top;">
+                          @if (clase) {
+                            <div style="background: #e7f3ff; border-left: 4px solid #667eea; padding: 8px; border-radius: 4px; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                              <span style="font-weight: bold; color: #5a67d8; font-size: 0.9em; line-height: 1.2;">
+                                {{ clase.nombre_modulo }}
+                              </span>
+                              <small style="margin-top: 5px; color: #666; font-weight: 500;">
+                                📍 {{ clase.aula || 'S/A' }}
+                              </small>
+                              <small style="margin-top: 3px; color: #888; font-size: 0.8em;">
+                                👨‍🏫 {{ clase.nombre_profesor }} {{ clase.apellidos_profesor }}
+                              </small>
+                            </div>
+                          } @else {
+                            <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #ccc; font-size: 1.2em;">
+                              -
+                            </div>
+                          }
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div style="background: #fff3cd; padding: 30px; text-align: center; border-radius: 8px; border: 1px solid #ffeeba; color: #856404;">
+              ⚠️ No tienes horarios asignados o no estás matriculado en ningún ciclo.
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (!cargando && !alumno) {
+    <!-- Estado de error -->
+    <div style="text-align: center; padding: 60px 20px;">
+      <div style="font-size: 4rem; margin-bottom: 20px;">😕</div>
+      <h2 style="color: #333; margin-bottom: 10px;">No se encontró información del alumno</h2>
+      <p style="color: #6c757d;">Por favor, inicia sesión nuevamente.</p>
+    </div>
+  }
+</div>

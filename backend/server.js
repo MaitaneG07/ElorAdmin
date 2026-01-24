@@ -64,6 +64,24 @@ app.get('/users', (req, res) => {
   });
 });
 
+app.get('/users/:id', (req, res) => {
+  const { id } = req.params;
+  const sql = "SELECT * FROM users WHERE id = ?";
+  
+  db.query(sql, [id], (err, results) => {
+    if (err) {
+      console.error("Error al obtener usuario:", err);
+      return res.status(500).json({ error: "Error en el servidor" });
+    }
+    
+    if (results.length === 0) {
+      return res.status(404).json({ message: "Usuario no encontrado" });
+    }
+    
+    res.json(results[0]);
+  });
+});
+
 app.post('/users', (req, res) => {
   const { nombre, apellidos, email, tipo_id, password } = req.body;
   const sql = "INSERT INTO users (nombre, apellidos, email, tipo_id, password, username) VALUES (?, ?, ?, ?, ?, ?)";
@@ -95,6 +113,9 @@ app.put('/users/:id', (req, res) => {
     res.json({ message: "Usuario actualizado con éxito" });
   });
 });
+
+
+
 
 app.delete('/users/:id', (req, res) => {
   const sql = "DELETE FROM users WHERE id = ?";
@@ -207,6 +228,51 @@ app.get('/api/horarios/:profe_id', (req, res) => {
       return res.status(500).json(err);
     }
     res.json(results);
+  });
+});
+
+// GET - Obtener horarios de un alumno (AÑADIR después del endpoint de horarios del profesor)
+app.get('/api/horarios/alumno/:id', (req, res) => {
+  const { id } = req.params;
+  
+  // Primero obtenemos el ciclo del alumno desde matriculaciones
+  const sqlCiclo = `
+    SELECT ciclo_id, curso 
+    FROM matriculaciones 
+    WHERE alum_id = ? 
+    LIMIT 1
+  `;
+  
+  db.query(sqlCiclo, [id], (err, matriculas) => {
+    if (err) {
+      console.error("Error al obtener matriculación:", err);
+      return res.status(500).json(err);
+    }
+    
+    if (matriculas.length === 0) {
+      return res.json([]); // No tiene matriculación, devolvemos array vacío
+    }
+    
+    const { ciclo_id, curso } = matriculas[0];
+    
+    // Ahora obtenemos todos los horarios de ese ciclo y curso
+    const sqlHorarios = `
+      SELECT h.id, h.dia, h.hora, m.nombre AS nombre_modulo, h.aula, h.observaciones,
+             u.nombre AS nombre_profesor, u.apellidos AS apellidos_profesor
+      FROM horarios h
+      JOIN modulos m ON h.modulo_id = m.id
+      JOIN users u ON h.profe_id = u.id
+      WHERE m.ciclo_id = ? AND m.curso = ?
+      ORDER BY FIELD(h.dia, 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES'), h.hora
+    `;
+    
+    db.query(sqlHorarios, [ciclo_id, curso], (err, results) => {
+      if (err) {
+        console.error("Error al obtener horarios del alumno:", err);
+        return res.status(500).json(err);
+      }
+      res.json(results);
+    });
   });
 });
 

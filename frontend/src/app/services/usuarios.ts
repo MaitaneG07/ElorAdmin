@@ -18,6 +18,14 @@ export class UsuarioService {
     return await response.json();
   }
 
+  async obtenerPorId(id: number): Promise<any> {
+    const response = await fetch(`${this.apiUrl}/users/${id}`);
+    if (!response.ok) {
+      throw new Error('Error al obtener usuario');
+    }
+    return await response.json();
+  }
+
   // Borrar usuario
   async borrar(id: number): Promise<any> {
     await fetch(`${this.apiUrl}/users/${id}`, { method: 'DELETE' });

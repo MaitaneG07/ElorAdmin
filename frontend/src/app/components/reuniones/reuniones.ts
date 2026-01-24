@@ -100,34 +100,32 @@ listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
 
   
   async cargarReuniones() {
-  // 1. Verificamos que el usuario existe
   if (!this.user || !this.user.id) {
     console.warn("No hay ID de usuario para cargar reuniones");
     return;
   }
 
   try {
-    // 2. Llamada al endpoint (asegúrate de que la URL coincide con tu backend)
     const response = await fetch(`http://localhost:3000/api/reuniones/profesor/${this.user.id}`);
     
     if (response.ok) {
       const datos = await response.json();
       
-      // 3. Mapeo de datos: Leaflet y otras funciones a veces interfieren, 
-      // usamos el spread para asegurar reactividad en Angular
+      // IMPORTANTE: Asignamos ANTES de forzar la detección de cambios
       this.reunionesProfesor = [...datos];
       
       console.log('Reuniones recibidas del servidor:', this.reunionesProfesor);
+      
+      // Forzamos la detección de cambios DESPUÉS de asignar
+      this.cdr.detectChanges();
     } else {
       console.error('Error en la respuesta del servidor:', response.statusText);
     }
   } catch (error) {
     console.error('Error de red al cargar reuniones:', error);
-  } finally {
-    // 4. Forzamos la detección de cambios para que la tabla se actualice
-    this.cdr.detectChanges();
   }
 }
+
 
   async verDetalles(centro: CentroEducativo) {
     // 1. Asignamos el centro. Esto activa el @if en el HTML y crea el div 'mapa-leaflet'
@@ -211,17 +209,15 @@ listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
   }
 
   try {
-    // Preparar los datos para enviar
     const datosReunion = {
       profesor_id: this.user.id,
       alumno_id: this.nuevaReunion.alumno_id,
       fecha: this.nuevaReunion.fecha,
       hora: this.nuevaReunion.hora,
       observaciones: this.nuevaReunion.observaciones || '',
-      estado: 'pendiente' // Estado inicial
+      estado: 'pendiente'
     };
 
-    // Llamada al backend
     const response = await fetch('http://localhost:3000/api/reuniones', {
       method: 'POST',
       headers: {
@@ -234,9 +230,6 @@ listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
       const resultado = await response.json();
       console.log('Reunión creada exitosamente:', resultado);
       
-      // Recargar la lista de reuniones
-      await this.cargarReuniones();
-      
       // Resetear el formulario
       this.nuevaReunion = {
         alumno_id: '',
@@ -247,6 +240,9 @@ listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
       
       // Ocultar el formulario
       this.mostrarFormularioCrear = false;
+      
+      // Recargar reuniones
+      await this.cargarReuniones();
       
       // Mensaje de éxito
       alert('✅ Reunión creada correctamente');
@@ -262,6 +258,8 @@ listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
     alert('❌ Error de conexión. Verifica que el servidor esté activo.');
   }
 }
+
+
   aplicarFiltros() {
     this.centrosFiltrados = this.centros.filter(c => {
       return (this.filtroTituc === '' || c.DTITUC === this.filtroTituc) &&
