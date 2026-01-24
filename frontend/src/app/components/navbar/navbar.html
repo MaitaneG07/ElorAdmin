@@ -9,7 +9,7 @@
       <a routerLink="/home"
          routerLinkActive="active-link"
          [routerLinkActiveOptions]="{exact: true}">Inicio</a>
-    </li>
+    </li> 
 
     @if (user?.tipo_id === '1') {
       <li>
@@ -22,11 +22,12 @@
         <a routerLink="/home">Gestión de Usuarios</a>
       </li>
     }
-
+    @if (user?.tipo_id == '3' || user?.tipo_id == '4') {
     <li>
       <a routerLink="/reuniones"
          routerLinkActive="active-link">Reuniones</a>
     </li>
+  }
   </ul>
 
   <div class="nav-user">

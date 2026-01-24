@@ -56,26 +56,31 @@ listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
   ) {}
 
   async ngOnInit() {
-    // 1. Recuperar usuario del localStorage
+  // 1. Recuperar usuario del localStorage
   const userData = localStorage.getItem('user');
   if (userData) {
     this.user = JSON.parse(userData);
   }
 
   // 2. Lógica de carga según el tipo de usuario
-  if (this.user?.tipo_id == 3 || this.user?.tipo_id == 4) {
-    // Si es profesor/alumno, cargamos sus reuniones
+  if (this.user?.tipo_id == 3 || this.user?.tipo_id == '3') {
+    // TIPO 3 (Profesor): Carga reuniones, alumnos Y centros educativos
     await this.cargarReuniones();
-    await this.cargarAlumnos();   // La nueva función
+    await this.cargarAlumnos();
+    this.cargarCentrosJSON(); // ← AÑADIR ESTA LÍNEA
+    
+  } else if (this.user?.tipo_id == 4 || this.user?.tipo_id == '4') {
+    // TIPO 4 (Alumno): Solo carga reuniones
+    await this.cargarReuniones();
+    
   } else {
-    // Si es Admin/God, cargamos los centros educativos
+    // Admin/God: Solo carga centros educativos
     this.cargarCentrosJSON();
   }
 
-    
-    this.cargando = false;
-    this.cdr.detectChanges();
-  }
+  this.cargando = false;
+  this.cdr.detectChanges();
+}
   async cargarAlumnos() {
   try {
     // Usamos el servicio que ya tienes para obtener todos los usuarios
@@ -198,12 +203,65 @@ listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
     });
   }
 
-  crearReunion() {
-    throw new Error('Method not implemented.');
-    }
+  async crearReunion() {
+  // Validación básica
+  if (!this.nuevaReunion.alumno_id || !this.nuevaReunion.fecha || !this.nuevaReunion.hora) {
+    alert('Por favor, completa todos los campos obligatorios');
+    return;
+  }
 
-  // ... (Mantén tus métodos de aplicarFiltros, cambiarPagina y verDetalles igual que los tenías) ...
-  
+  try {
+    // Preparar los datos para enviar
+    const datosReunion = {
+      profesor_id: this.user.id,
+      alumno_id: this.nuevaReunion.alumno_id,
+      fecha: this.nuevaReunion.fecha,
+      hora: this.nuevaReunion.hora,
+      observaciones: this.nuevaReunion.observaciones || '',
+      estado: 'pendiente' // Estado inicial
+    };
+
+    // Llamada al backend
+    const response = await fetch('http://localhost:3000/api/reuniones', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(datosReunion)
+    });
+
+    if (response.ok) {
+      const resultado = await response.json();
+      console.log('Reunión creada exitosamente:', resultado);
+      
+      // Recargar la lista de reuniones
+      await this.cargarReuniones();
+      
+      // Resetear el formulario
+      this.nuevaReunion = {
+        alumno_id: '',
+        fecha: '',
+        hora: '',
+        observaciones: ''
+      };
+      
+      // Ocultar el formulario
+      this.mostrarFormularioCrear = false;
+      
+      // Mensaje de éxito
+      alert('✅ Reunión creada correctamente');
+      
+    } else {
+      const error = await response.json();
+      console.error('Error del servidor:', error);
+      alert('❌ Error al crear la reunión: ' + (error.message || 'Error desconocido'));
+    }
+    
+  } catch (error) {
+    console.error('Error de red al crear reunión:', error);
+    alert('❌ Error de conexión. Verifica que el servidor esté activo.');
+  }
+}
   aplicarFiltros() {
     this.centrosFiltrados = this.centros.filter(c => {
       return (this.filtroTituc === '' || c.DTITUC === this.filtroTituc) &&
