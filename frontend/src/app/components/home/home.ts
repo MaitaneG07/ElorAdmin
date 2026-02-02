@@ -7,13 +7,14 @@ import { UsuarioService } from '../../services/usuarios';
 import { ChangeDetectorRef } from '@angular/core'; // 1. Importa esto
 import { Profesor } from '../profesor/profesor';
 import { AlumnoComponent } from '../alumno/alumno';
+import { TranslatePipe } from "../../pipe/translate-pipe";
 
 
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, Profesor, AlumnoComponent],
+  imports: [CommonModule, FormsModule, Profesor, AlumnoComponent, TranslatePipe],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

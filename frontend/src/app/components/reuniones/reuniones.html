@@ -1,4 +1,23 @@
 <div class="container py-4">
+  <button (click)="translatetext('en')">Ingles</button>
+<button (click)="translatetext('es')">Castellano</button>
+<button (click)="translatetext('eu')">Euskera</button>
+
+<h1>texto</h1>
+{{'lan' | translate}}
+hola
+
+ @for (dia of listaDias; track dia) {
+  {{dia | translate}}
+  
+}
+<h1>texto</h1>
+
+
+
+
+
+
 
   @if (user?.tipo_id == 3 || user?.tipo_id == '3' || user?.tipo_id == 4 || user?.tipo_id == '4') {
     

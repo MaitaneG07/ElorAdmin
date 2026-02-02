@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit , inject} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UsuarioService } from '../../services/usuarios';
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 
 declare var L: any;
 
@@ -14,7 +15,7 @@ interface CentroEducativo {
 @Component({
   selector: 'app-reuniones',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule,TranslateModule],
   templateUrl: './reuniones.html',
   styleUrl: './reuniones.css',
 })
@@ -25,7 +26,17 @@ export class Reuniones implements OnInit {
   hora: '',
   observaciones: ''
 };
+
+listaDias= ["schedule.days.mon","schedule.days.tue","schedule.days.wed","schedule.days.thu","schedule.days.fri"];
 listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
+
+
+mitranslate: TranslateService = inject(TranslateService)
+//podemos utilizar el constructor o injectar el servicio
+translatetext(lang: string) {
+  console.log('traduciendo');
+this.mitranslate.use(lang);
+}
 
 
   map: any;
