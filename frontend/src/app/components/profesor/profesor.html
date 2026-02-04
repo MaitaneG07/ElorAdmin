@@ -9,25 +9,25 @@
       
       <div class="profile-header" style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 5px solid #007bff; margin-bottom: 20px;">
         <h1 style="margin-top: 0;">Panel del Profesor</h1>
-        <p><strong>Nombre:</strong> {{ user?.nombre }}</p>
-        <p><strong>Apellido:</strong> {{ user?.apellidos }}</p>
-        <p><strong>Email:</strong> {{ user?.email }}</p>
-        <p><strong>DNI:</strong> {{ user?.dni }}</p>
+        <p><strong>{{ 'table.nombre' | translate }}</strong> {{ user?.nombre }}</p>
+        <p><strong>{{ 'home.surname' | translate }}</strong> {{ user?.apellidos }}</p>
+        <p><strong>{{ 'home.email' | translate }}</strong> {{ user?.email }}</p>
+        <p><strong>{{ 'home.dni' | translate }}</strong> {{ user?.dni }}</p>
       </div>
 
       <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eee;">
 
       <div class="horarios-section" style="margin-top: 20px;">
-        <h2 style="color: #333; margin-bottom: 15px;">📅 Mi Horario Semanal</h2>
+        <h2 style="color: #333; margin-bottom: 15px;">📅 {{ 'schedule.weekly' | translate }}</h2>
 
         @if (horarios && horarios.length > 0) {
           <div style="overflow-x: auto; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 8px;">
             <table style="border-collapse: collapse; background: white; text-align: center; margin: auto;">
               <thead>
                 <tr style="background: #007bff; color: white;">
-                  <th style="padding: 15px; border: 1px solid #dee2e6; width: 150px;">SESIÓN</th>
+                  <th style="padding: 15px; border: 1px solid #dee2e6; width: 150px;">{{ 'schedule.session' | translate }}</th>
                   @for (dia of diasSemana; track dia) {
-                    <th style="padding: 15px; border: 1px solid #dee2e6; width: 150px;">{{ dia }}</th>
+                    <th style="padding: 15px; border: 1px solid #dee2e6; width: 150px;">{{ dia | translate}} </th>
                   }
                 </tr>
               </thead>
@@ -66,7 +66,8 @@
           </div>
         } @else {
           <div style="background: #fff3cd; padding: 20px; text-align: center; border-radius: 8px; border: 1px solid #ffeeba; color: #856404;">
-            ⚠️ No tienes horarios asignados para este perfil (ID: {{ user?.id }}).
+            
+            {{ 'schedule.no_schedules' | translate }}(ID: {{ user?.id }}).
           </div>
         }
       </div> 
@@ -82,12 +83,12 @@
 <hr style="margin: 40px 0; border: 0; border-top: 2px solid #eee;">
 
 <div class="search-section" style="margin-top: 30px;">
-  <h2 style="color: #333; margin-bottom: 20px;">🔍 Directorio de Usuarios</h2>
+  <h2 style="color: #333; margin-bottom: 20px;">🔍 {{ 'schedule.directorioUser' | translate }}</h2>
   
   <div style="background: white; padding: 20px; border-radius: 8px; shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #dee2e6;">
     <div class="row" style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
       <div style="flex: 1; min-width: 250px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #555;">Buscar por nombre o apellido:</label>
+        <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #555;">{{ 'student.buscador' | translate }}</label>
         <input type="text" 
                class="form-control" 
                placeholder="Ej: Juan Pérez..." 
@@ -97,7 +98,7 @@
       </div>
       
       <div style="width: 200px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #555;">Filtrar por tipo:</label>
+        <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #555;">{{ 'common.filter' | translate }}</label>
         <select class="form-select" 
                 [(ngModel)]="filtroTipoUser" 
                 (change)="buscarUsuarios()"

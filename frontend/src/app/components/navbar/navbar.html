@@ -8,29 +8,68 @@
     <li>
       <a routerLink="/home"
          routerLinkActive="active-link"
-         [routerLinkActiveOptions]="{exact: true}">Inicio</a>
-    </li>
+         [routerLinkActiveOptions]="{exact: true}">
+         {{ 'navbar.home' | translate }}
+      </a>
+    </li> 
 
     @if (user?.tipo_id === '1') {
       <li>
-        <span>Panel Maestro</span>
+        <span>{{ 'navbar.master_panel' | translate }}</span>
       </li>
     }
 
     @if (user?.tipo_id === '1' || user?.tipo_id === '2') {
       <li>
-        <a routerLink="/home">Gestión de Usuarios</a>
+        <a routerLink="/home">{{ 'navbar.user_management' | translate }}</a>
+      </li>
+    }
+    
+    @if (user?.tipo_id == '3' || user?.tipo_id == '4') {
+      <li>
+        <a routerLink="/reuniones"
+           routerLinkActive="active-link">
+           {{ 'navbar.reuniones' | translate }}
+        </a>
       </li>
     }
 
-    <li>
-      <a routerLink="/reuniones"
-         routerLinkActive="active-link">Reuniones</a>
+    <!-- Selector de idiomas -->
+    <li class="language-selector" style="position: relative;">
+      <button 
+        class="language-button"
+        (click)="toggleLanguageMenu()">
+        🌐 {{ getCurrentLanguageName() }}
+      </button>
+      
+      @if (showLanguageMenu) {
+        <div class="language-dropdown">
+          @for (lang of languages; track lang.code) {
+            <button 
+              class="language-option"
+              [class.active]="currentLanguage === lang.code"
+              (click)="changeLanguage(lang.code)">
+              <span class="language-flag">{{ lang.flag }}</span>
+              <span class="language-name">{{ lang.name }}</span>
+              @if (currentLanguage === lang.code) {
+                <span class="checkmark">✓</span>
+              }
+            </button>
+          }
+        </div>
+      }
     </li>
   </ul>
 
   <div class="nav-user">
     <span style="font-size: 0.9rem;">{{ user?.nombre }} ({{ user?.tipo_id }})</span>
-    <button (click)="onLogout()" class="btn-logout">Cerrar Sesión</button>
+    <button (click)="onLogout()" class="btn-logout">
+      {{ 'navbar.logout' | translate }}
+    </button>
   </div>
 </nav>
+
+<!-- Overlay para cerrar el menú al hacer clic fuera -->
+@if (showLanguageMenu) {
+  <div class="language-overlay" (click)="showLanguageMenu = false"></div>
+}

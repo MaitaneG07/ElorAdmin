@@ -1,32 +1,34 @@
 <div class="container py-4">
-
-  @if (user?.tipo_id == 3 || user?.tipo_id == '3' || user?.tipo_id == 4 || user?.tipo_id == '4') {
+ @if (user?.tipo_id == 3 || user?.tipo_id == '3' || user?.tipo_id == 4 || user?.tipo_id == '4') {
     
+    <!-- SECCIÓN DE AGENDA DE REUNIONES -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2 class="text-primary mb-0">📅 Mi Agenda de Reuniones</h2>
+      <h2 class="text-primary mb-0">📅 {{ 'meetings.title' | translate }} </h2>
       
+      <!-- Solo tipo_id 3 puede crear reuniones -->
       @if (user?.tipo_id == 3 || user?.tipo_id == '3') {
         <button class="btn btn-success shadow-sm" (click)="mostrarFormularioCrear = !mostrarFormularioCrear">
           @if (!mostrarFormularioCrear) {
-            <span>➕ Nueva Reunión</span>
+            <span>➕ {{ 'meetings.new'| translate }} </span>
           } @else {
-            <span>❌ Cancelar</span>
+            <span>❌ {{ 'meetings.cancel'| translate }} </span>
           }
         </button>
       }
     </div>
 
+    <!-- Formulario de creación - Solo para tipo_id 3 -->
     @if (mostrarFormularioCrear && (user?.tipo_id == 3 || user?.tipo_id == '3')) {
       <div class="card border-success mb-4 shadow-sm animate__animated animate__fadeIn">
         <div class="card-header bg-success text-white fw-bold">
-          Programar nueva cita con alumno
+          {{ 'meetings.create'| translate }} 
         </div>
         <div class="card-body">
           <form (ngSubmit)="crearReunion()" #reunionForm="ngForm" class="row g-3">
             <div class="col-md-4">
-              <label class="form-label fw-bold">Seleccionar Alumno</label>
+              <label class="form-label fw-bold">{{ 'meetings.select_student'| translate }} </label>
               <select class="form-select border-success" [(ngModel)]="nuevaReunion.alumno_id" name="alumno" required>
-                <option value="" disabled selected>Escoge un alumno...</option>
+                <option value="" disabled selected>{{ 'meetings.select_student_placeholder'| translate }} </option>
                 
                 @for (alum of listaAlumnos; track alum.id) {
                   <option [value]="alum.id">
@@ -36,20 +38,20 @@
               </select>
             </div>
             <div class="col-md-3">
-              <label class="form-label fw-bold">Fecha</label>
+              <label class="form-label fw-bold">{{  'meetings.date'| translate }} </label>
               <input type="date" class="form-control" [(ngModel)]="nuevaReunion.fecha" name="fecha" required>
             </div>
             <div class="col-md-2">
-              <label class="form-label fw-bold">Hora</label>
+              <label class="form-label fw-bold">{{  'meetings.time'| translate }} </label>
               <input type="time" class="form-control" [(ngModel)]="nuevaReunion.hora" name="hora" required>
             </div>
             <div class="col-md-3 d-flex align-items-end">
               <button type="submit" class="btn btn-primary w-100 fw-bold" [disabled]="!reunionForm.valid">
-                Guardar Cita
+               {{  'meetings.save'| translate }} 
               </button>
             </div>
             <div class="col-12">
-              <label class="form-label fw-bold">Observaciones / Temas a tratar</label>
+              <label class="form-label fw-bold">{{  'meetings.observations'| translate }} </label>
               <textarea class="form-control" [(ngModel)]="nuevaReunion.observaciones" name="obs" rows="2" placeholder="Ej: Revisión de proyecto final..."></textarea>
             </div>
           </form>
@@ -57,6 +59,7 @@
       </div>
     }
 
+    <!-- Lista de reuniones - Para tipo_id 3 y 4 -->
     <div class="card border-0 shadow-lg">
       <div class="card-body p-0">
         @if (reunionesProfesor && reunionesProfesor.length > 0) {
@@ -64,11 +67,11 @@
             <table class="table table-hover align-middle mb-0">
               <thead class="table-dark">
                 <tr>
-                  <th class="ps-3">Fecha</th>
-                  <th>Hora</th>
-                  <th>Persona Relacionada</th>
-                  <th>Estado</th>
-                  <th>Observaciones</th>
+                  <th class="ps-3">{{  'meetings.date'| translate }} </th>
+                  <th>{{  'meetings.time'| translate }} </th>
+                  <th>{{  'meetings.person'| translate }} </th>
+                  <th>{{  'meetings.status'| translate }} </th>
+                  <th>{{  'meetings.observation'| translate }} </th>
                 </tr>
               </thead>
               <tbody>
@@ -78,10 +81,10 @@
                     <td>{{ reunion.hora }}</td>
                     <td>
                       @if (user.id == reunion.profesor_id) {
-                        <span class="badge bg-info text-dark border">Alumno</span>
+                        <span class="badge bg-info text-dark border">{{  'meetings.student'| translate }} </span>
                         {{ reunion.nombre_alumno }} {{ reunion.apellidos_alumno }}
                       } @else {
-                        <span class="badge bg-warning text-dark border">Profesor</span>
+                        <span class="badge bg-warning text-dark border">{{  'meetings.teacher'| translate }}</span>
                         {{ reunion.nombre_profesor }} {{ reunion.apellidos_profesor }}
                       }
                     </td>
@@ -101,106 +104,108 @@
         } @else {
           <div class="text-center py-5">
             <i class="bi bi-calendar-x fs-1 text-muted"></i>
-            <h4 class="text-muted mt-3">No hay reuniones en el historial</h4>
+            <h4 class="text-muted mt-3">{{  'meetings.no_meetings'| translate }}</h4>
           </div>
         }
       </div>
     </div>
-  }
 
-  @else {
-    <div class="card border-0 shadow-lg">
-      <div class="card-header bg-black text-white p-3">
-        <h3 class="mb-0 fs-4">Buscador de Centros Educativos</h3>
-      </div>
-
-      <div class="card-body bg-light">
-        <div class="row g-3 mb-4">
-          <div class="col-md-4">
-            <label class="form-label fw-bold text-secondary">1. Titularidad</label>
-            <select class="form-select border-primary-subtle" [(ngModel)]="filtroTituc" (change)="aplicarFiltros()">
-              <option value="">Todos los tipos...</option>
-              @for (t of titularidades; track t) { <option [value]="t">{{t}}</option> }
-            </select>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label fw-bold text-secondary">2. Territorio</label>
-            <select class="form-select border-primary-subtle" [(ngModel)]="filtroTerre" (change)="aplicarFiltros()" [disabled]="!filtroTituc">
-              <option value="">Seleccione territorio...</option>
-              @for (ter of territorios; track ter) { <option [value]="ter">{{ter}}</option> }
-            </select>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label fw-bold text-secondary">3. Municipio</label>
-            <select class="form-select border-primary-subtle" [(ngModel)]="filtroMunic" (change)="aplicarFiltros()" [disabled]="!filtroTerre">
-              <option value="">Seleccione municipio...</option>
-              @for (m of municipios; track m) { <option [value]="m">{{m}}</option> }
-            </select>
-          </div>
+    <!-- SECCIÓN DE BUSCADOR DE CENTROS - Solo para tipo_id 3 -->
+    @if (user?.tipo_id == 3 || user?.tipo_id == '3') {
+      <div class="card border-0 shadow-lg mt-4">
+        <div class="card-header bg-black text-white p-3">
+          <h3 class="mb-0 fs-4">{{  'centers.search'| translate }}</h3>
         </div>
 
-        @if (centrosFiltrados && centrosFiltrados.length > 0) {
-          <div class="table-responsive rounded-3">
-            <table class="table table-hover align-middle mb-0 bg-white">
-              <thead class="table-primary">
-                <tr>
-                  <th class="ps-3">Nombre del Centro</th>
-                  <th>Municipio</th>
-                  <th>Territorio</th>
-                  <th class="text-center">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (centro of centrosFiltrados | slice:(paginaActual-1)*itemsPorPagina : paginaActual*itemsPorPagina; track centro.NOM) {
-                  <tr>
-                    <td class="fw-medium ps-3 text-primary">{{ centro.NOM }}</td>
-                    <td>{{ centro.DMUNIC }}</td>
-                    <td><span class="badge rounded-pill bg-light text-dark border">{{ centro.DTERRE }}</span></td>
-                    <td class="text-center">
-                      <button class="btn btn-sm btn-primary px-3 shadow-sm" (click)="verDetalles(centro)">
-                        Ver Detalles
-                      </button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+        <div class="card-body bg-light">
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-bold text-secondary">1. {{  'centers.ownership'| translate }}</label>
+              <select class="form-select border-primary-subtle" [(ngModel)]="filtroTituc" (change)="aplicarFiltros()">
+                <option value="">{{  'centers.all_types'| translate }}</option>
+                @for (t of titularidades; track t) { <option [value]="t">{{t}}</option> }
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold text-secondary">2. {{  'centers.territory'| translate }}</label>
+              <select class="form-select border-primary-subtle" [(ngModel)]="filtroTerre" (change)="aplicarFiltros()" [disabled]="!filtroTituc">
+                <option value="">{{  'centers.select_territory'| translate }}</option>
+                @for (ter of territorios; track ter) { <option [value]="ter">{{ter}}</option> }
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold text-secondary">3. {{  'centers.municipality'| translate }}</label>
+              <select class="form-select border-primary-subtle" [(ngModel)]="filtroMunic" (change)="aplicarFiltros()" [disabled]="!filtroTerre">
+                <option value="">{{  'centers.select_municipality'| translate }}</option>
+                @for (m of municipios; track m) { <option [value]="m">{{m}}</option> }
+              </select>
+            </div>
           </div>
-          
-          <div class="d-flex justify-content-between align-items-center mt-4">
-            <p class="text-muted small">Página <strong>{{ paginaActual }}</strong> de {{ totalPaginas }}</p>
-            <nav>
-              <ul class="pagination pagination-sm mb-0">
-                <li class="page-item" [class.disabled]="paginaActual === 1">
-                  <button class="page-link" (click)="cambiarPagina(paginaActual - 1)">Anterior</button>
-                </li>
-                <li class="page-item active"><span class="page-link">{{ paginaActual }}</span></li>
-                <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
-                  <button class="page-link" (click)="cambiarPagina(paginaActual + 1)">Siguiente</button>
-                </li>
-              </ul>
-            </nav>
-          </div>
-        } @else {
-          <div class="text-center py-5">
-            <div class="spinner-border text-primary" role="status"></div>
-            <p class="mt-2 text-muted">Cargando centros...</p>
-          </div>
-        }
 
-        @if (centroSeleccionado) {
-          <div class="card mt-4 shadow border-primary animate__animated animate__fadeIn">
-            <div class="card-header bg-primary text-white d-flex justify-content-between">
-              <span>📍 {{ centroSeleccionado.NOM }}</span>
-              <button class="btn-close btn-close-white" (click)="centroSeleccionado = null"></button>
+          @if (centrosFiltrados && centrosFiltrados.length > 0) {
+            <div class="table-responsive rounded-3">
+              <table class="table table-hover align-middle mb-0 bg-white">
+                <thead class="table-primary">
+                  <tr>
+                    <th class="ps-3">{{  'centers.name'| translate }}</th>
+                    <th>{{  'centers.municipality'| translate }}</th>
+                    <th>{{  'centers.territory'| translate }}</th>
+                    <th class="text-center">{{  'centers.actions'| translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (centro of centrosFiltrados | slice:(paginaActual-1)*itemsPorPagina : paginaActual*itemsPorPagina; track centro.NOM) {
+                    <tr>
+                      <td class="fw-medium ps-3 text-primary">{{ centro.NOM }}</td>
+                      <td>{{ centro.DMUNIC }}</td>
+                      <td><span class="badge rounded-pill bg-light text-dark border">{{ centro.DTERRE }}</span></td>
+                      <td class="text-center">
+                        <button class="btn btn-sm btn-primary px-3 shadow-sm" (click)="verDetalles(centro)">
+                         {{  'centers.view_details'| translate }}
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
             </div>
-            <div class="card-body p-0">
-              <div id="mapa-leaflet" style="height: 400px; width: 100%;"></div>
+            
+            <div class="d-flex justify-content-between align-items-center mt-4">
+              <p class="text-muted small">{{  'centers.page'| translate }}<strong>{{ paginaActual }}</strong> de {{ totalPaginas }}</p>
+              <nav>
+                <ul class="pagination pagination-sm mb-0">
+                  <li class="page-item" [class.disabled]="paginaActual === 1">
+                    <button class="page-link" (click)="cambiarPagina(paginaActual - 1)">{{ 'centers.previous'| translate }}</button>
+                  </li>
+                  <li class="page-item active"><span class="page-link">{{ paginaActual }}</span></li>
+                  <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+                    <button class="page-link" (click)="cambiarPagina(paginaActual + 1)">{{  'centers.next'| translate }}</button>
+                  </li>
+                </ul>
+              </nav>
             </div>
-          </div>
-        }
+          } @else {
+            <div class="text-center py-5">
+              <div class="spinner-border text-primary" role="status"></div>
+              <p class="mt-2 text-muted">{{  'centers.loading'| translate }}</p>
+            </div>
+          }
+
+          @if (centroSeleccionado) {
+            <div class="card mt-4 shadow border-primary animate__animated animate__fadeIn">
+              <div class="card-header bg-primary text-white d-flex justify-content-between">
+                <span>📍 {{ centroSeleccionado.NOM }}</span>
+                <button class="btn-close btn-close-white" (click)="centroSeleccionado = null"></button>
+              </div>
+              <div class="card-body p-0">
+                <div id="mapa-leaflet" style="height: 400px; width: 100%;"></div>
+              </div>
+            </div>
+          }
+        </div>
       </div>
-    </div>
+    }
+
   }
 
 </div>

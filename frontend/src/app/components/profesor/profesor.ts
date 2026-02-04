@@ -2,11 +2,12 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms'; // 1. IMPORTANTE: Necesario para [(ngModel)]
 import { UsuarioService } from '../../services/usuarios';
+import { TranslatePipe } from "../../pipe/translate-pipe";
 
 @Component({
   selector: 'app-profesor',
   standalone: true,
-  imports: [CommonModule, FormsModule], // 2. AÑADIDO FormsModule aquí
+  imports: [CommonModule, FormsModule, TranslatePipe], // 2. AÑADIDO FormsModule aquí
   templateUrl: './profesor.html',
   styleUrls: ['./profesor.css']
 })

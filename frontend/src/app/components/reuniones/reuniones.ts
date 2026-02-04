@@ -1,8 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit , inject} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UsuarioService } from '../../services/usuarios';
+import { TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from "../../pipe/translate-pipe";
+
 
 declare var L: any;
 
@@ -14,7 +17,7 @@ interface CentroEducativo {
 @Component({
   selector: 'app-reuniones',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './reuniones.html',
   styleUrl: './reuniones.css',
 })
@@ -25,7 +28,17 @@ export class Reuniones implements OnInit {
   hora: '',
   observaciones: ''
 };
+
+listaDias= ["schedule.days.mon","schedule.days.tue","schedule.days.wed","schedule.days.thu","schedule.days.fri"];
 listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
+
+
+mitranslate: TranslateService = inject(TranslateService)
+//podemos utilizar el constructor o injectar el servicio
+translatetext(lang: string) {
+  console.log('traduciendo');
+this.mitranslate.use(lang);
+}
 
 
   map: any;
@@ -50,32 +63,38 @@ listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
  
 
   constructor(
+    public translateService: TranslateService,
     private http: HttpClient, 
     private cdr: ChangeDetectorRef,
     private usuarioService: UsuarioService
   ) {}
 
   async ngOnInit() {
-    // 1. Recuperar usuario del localStorage
+  // 1. Recuperar usuario del localStorage
   const userData = localStorage.getItem('user');
   if (userData) {
     this.user = JSON.parse(userData);
   }
 
   // 2. Lógica de carga según el tipo de usuario
-  if (this.user?.tipo_id == 3 || this.user?.tipo_id == 4) {
-    // Si es profesor/alumno, cargamos sus reuniones
+  if (this.user?.tipo_id == 3 || this.user?.tipo_id == '3') {
+    // TIPO 3 (Profesor): Carga reuniones, alumnos Y centros educativos
     await this.cargarReuniones();
-    await this.cargarAlumnos();   // La nueva función
+    await this.cargarAlumnos();
+    this.cargarCentrosJSON(); // ← AÑADIR ESTA LÍNEA
+    
+  } else if (this.user?.tipo_id == 4 || this.user?.tipo_id == '4') {
+    // TIPO 4 (Alumno): Solo carga reuniones
+    await this.cargarReuniones();
+    
   } else {
-    // Si es Admin/God, cargamos los centros educativos
+    // Admin/God: Solo carga centros educativos
     this.cargarCentrosJSON();
   }
 
-    
-    this.cargando = false;
-    this.cdr.detectChanges();
-  }
+  this.cargando = false;
+  this.cdr.detectChanges();
+}
   async cargarAlumnos() {
   try {
     // Usamos el servicio que ya tienes para obtener todos los usuarios
@@ -95,34 +114,32 @@ listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
 
   
   async cargarReuniones() {
-  // 1. Verificamos que el usuario existe
   if (!this.user || !this.user.id) {
     console.warn("No hay ID de usuario para cargar reuniones");
     return;
   }
 
   try {
-    // 2. Llamada al endpoint (asegúrate de que la URL coincide con tu backend)
     const response = await fetch(`http://localhost:3000/api/reuniones/profesor/${this.user.id}`);
     
     if (response.ok) {
       const datos = await response.json();
       
-      // 3. Mapeo de datos: Leaflet y otras funciones a veces interfieren, 
-      // usamos el spread para asegurar reactividad en Angular
+      // IMPORTANTE: Asignamos ANTES de forzar la detección de cambios
       this.reunionesProfesor = [...datos];
       
       console.log('Reuniones recibidas del servidor:', this.reunionesProfesor);
+      
+      // Forzamos la detección de cambios DESPUÉS de asignar
+      this.cdr.detectChanges();
     } else {
       console.error('Error en la respuesta del servidor:', response.statusText);
     }
   } catch (error) {
     console.error('Error de red al cargar reuniones:', error);
-  } finally {
-    // 4. Forzamos la detección de cambios para que la tabla se actualice
-    this.cdr.detectChanges();
   }
 }
+
 
   async verDetalles(centro: CentroEducativo) {
     // 1. Asignamos el centro. Esto activa el @if en el HTML y crea el div 'mapa-leaflet'
@@ -198,12 +215,65 @@ listaAlumnos: any[] = []; // Array donde guardaremos los alumnos de la DB
     });
   }
 
-  crearReunion() {
-    throw new Error('Method not implemented.');
-    }
+  async crearReunion() {
+  // Validación básica
+  if (!this.nuevaReunion.alumno_id || !this.nuevaReunion.fecha || !this.nuevaReunion.hora) {
+    alert('Por favor, completa todos los campos obligatorios');
+    return;
+  }
 
-  // ... (Mantén tus métodos de aplicarFiltros, cambiarPagina y verDetalles igual que los tenías) ...
-  
+  try {
+    const datosReunion = {
+      profesor_id: this.user.id,
+      alumno_id: this.nuevaReunion.alumno_id,
+      fecha: this.nuevaReunion.fecha,
+      hora: this.nuevaReunion.hora,
+      observaciones: this.nuevaReunion.observaciones || '',
+      estado: 'pendiente'
+    };
+
+    const response = await fetch('http://localhost:3000/api/reuniones', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(datosReunion)
+    });
+
+    if (response.ok) {
+      const resultado = await response.json();
+      console.log('Reunión creada exitosamente:', resultado);
+      
+      // Resetear el formulario
+      this.nuevaReunion = {
+        alumno_id: '',
+        fecha: '',
+        hora: '',
+        observaciones: ''
+      };
+      
+      // Ocultar el formulario
+      this.mostrarFormularioCrear = false;
+      
+      // Recargar reuniones
+      await this.cargarReuniones();
+      
+      // Mensaje de éxito
+      alert('✅ Reunión creada correctamente');
+      
+    } else {
+      const error = await response.json();
+      console.error('Error del servidor:', error);
+      alert('❌ Error al crear la reunión: ' + (error.message || 'Error desconocido'));
+    }
+    
+  } catch (error) {
+    console.error('Error de red al crear reunión:', error);
+    alert('❌ Error de conexión. Verifica que el servidor esté activo.');
+  }
+}
+
+
   aplicarFiltros() {
     this.centrosFiltrados = this.centros.filter(c => {
       return (this.filtroTituc === '' || c.DTITUC === this.filtroTituc) &&

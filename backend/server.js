@@ -11,7 +11,7 @@ const db = mysql.createConnection({
   host: 'localhost',
   user: 'root',
   password: '', 
-  database: 'eduelorrieta', // Nombre corregido según tus capturas
+  database: 'eduelorrieta',
   port: 3307 
 });
 
@@ -23,7 +23,7 @@ db.connect(err => {
   }
 });
 
-// LOGIN: Devuelve los datos del usuario para el localStorage
+// LOGIN
 app.post('/login', (req, res) => {
   const { email, password } = req.body;
   const sql = "SELECT * FROM users WHERE email = ? AND password = ?";
@@ -31,7 +31,6 @@ app.post('/login', (req, res) => {
   db.query(sql, [email, password], (err, result) => {
     if (err) return res.status(500).json(err);
     if (result.length > 0) {
-      // Devolvemos el objeto del usuario, no el array
       res.json(result[0]); 
     } else {
       res.status(401).json({ message: "Credenciales incorrectas" });
@@ -39,44 +38,54 @@ app.post('/login', (req, res) => {
   });
 });
 
-// ESTADÍSTICAS REALES: Para las tarjetas del Home
+// ESTADÍSTICAS
 app.get('/api/stats', (req, res) => {
-  // Nota: Asegúrate de tener las tablas 'alumnos', 'profesores' y 'reuniones' creadas
   const sql = `
     SELECT 
-      (SELECT COUNT(*) FROM alumnos) AS totalAlumnos, 
-      (SELECT COUNT(*) FROM profesores) AS totalProfesores,
-      (SELECT COUNT(*) FROM reuniones WHERE fecha = CURDATE()) AS reunionesHoy
+      (SELECT COUNT(*) FROM users WHERE tipo_id = 4) AS totalAlumnos, 
+      (SELECT COUNT(*) FROM users WHERE tipo_id = 3) AS totalProfesores,
+      (SELECT COUNT(*) FROM reuniones WHERE DATE(fecha) = CURDATE()) AS reunionesHoy
   `;
   
   db.query(sql, (err, results) => {
     if (err) {
-      // Si las tablas no existen todavía, devolvemos valores por defecto para no romper el Home
       return res.json({ totalAlumnos: 0, totalProfesores: 0, reunionesHoy: 0 });
     }
     res.json(results[0]); 
   });
 });
 
-// CRUD: OBTENER USUARIOS (Para la tabla de God)
+// CRUD USUARIOS
 app.get('/users', (req, res) => {
-  // Traemos los campos que muestra tu phpMyAdmin
-  const sql = "SELECT id, email, nombre, apellidos, tipo_id FROM users"; 
+  const sql = "SELECT id, email, nombre, apellidos, tipo_id, dni FROM users"; 
   db.query(sql, (err, results) => {
     if (err) return res.status(500).json(err);
     res.json(results);
   });
 });
 
-// CRUD: CREAR USUARIO (Desde el formulario del Home)
-app.post('/users', (req, res) => {
-  // Recibimos los datos del nuevoAdmin incluyendo tipo_id y apellidos
-  const { nombre, apellidos, email, tipo_id, password } = req.body;
+app.get('/users/:id', (req, res) => {
+  const { id } = req.params;
+  const sql = "SELECT * FROM users WHERE id = ?";
   
-  // SQL que incluye todas las columnas necesarias de tu DB
+  db.query(sql, [id], (err, results) => {
+    if (err) {
+      console.error("Error al obtener usuario:", err);
+      return res.status(500).json({ error: "Error en el servidor" });
+    }
+    
+    if (results.length === 0) {
+      return res.status(404).json({ message: "Usuario no encontrado" });
+    }
+    
+    res.json(results[0]);
+  });
+});
+
+app.post('/users', (req, res) => {
+  const { nombre, apellidos, email, tipo_id, password } = req.body;
   const sql = "INSERT INTO users (nombre, apellidos, email, tipo_id, password, username) VALUES (?, ?, ?, ?, ?, ?)";
   
-  // Usamos el email como username por defecto
   db.query(sql, [nombre, apellidos, email, tipo_id, password, email], (err, result) => {
     if (err) {
       console.error("Error al insertar en MySQL:", err);
@@ -89,8 +98,6 @@ app.post('/users', (req, res) => {
 app.put('/users/:id', (req, res) => {
   const { id } = req.params;
   const { nombre, apellidos, email, tipo_id } = req.body;
-  
-  // SQL para actualizar los datos del usuario por su ID
   const sql = "UPDATE users SET nombre = ?, apellidos = ?, email = ?, tipo_id = ? WHERE id = ?";
   
   db.query(sql, [nombre, apellidos, email, tipo_id, id], (err, result) => {
@@ -108,7 +115,8 @@ app.put('/users/:id', (req, res) => {
 });
 
 
-// CRUD: BORRAR USUARIO (Con protección para el God en el Frontend)
+
+
 app.delete('/users/:id', (req, res) => {
   const sql = "DELETE FROM users WHERE id = ?";
   db.query(sql, [req.params.id], (err, result) => {
@@ -117,33 +125,95 @@ app.delete('/users/:id', (req, res) => {
   });
 });
 
-app.get('/api/reuniones/profe_id', (req, res) => {
-  const { profe_id } = req.params;
+// ============================================
+// ENDPOINTS DE REUNIONES (NOMBRES CORRECTOS)
+// ============================================
+
+// GET - Obtener reuniones de un profesor o alumno
+app.get('/api/reuniones/profesor/:id', (req, res) => {
+  const { id } = req.params;
+  
   const sql = `
     SELECT 
-      r.id_reunion, 
-      r.fecha, 
-      
-      r.estado, 
-      
-      u.nombre AS nombre_alumno, 
-      u.apellidos AS apellidos_alumno
+      r.id_reunion as id,
+      r.fecha,
+      r.estado,
+      r.asunto as observaciones,
+      r.profesor_id,
+      r.alumno_id,
+      a.nombre AS nombre_alumno, 
+      a.apellidos AS apellidos_alumno,
+      p.nombre AS nombre_profesor,
+      p.apellidos AS apellidos_profesor
     FROM reuniones r
-    LEFT JOIN users u ON r.alumno_id = u.id
-    WHERE r.profesor_id = ?
-    ORDER BY r.fecha ASC
+    LEFT JOIN users a ON r.alumno_id = a.id
+    LEFT JOIN users p ON r.profesor_id = p.id
+    WHERE r.profesor_id = ? OR r.alumno_id = ?
+    ORDER BY r.fecha DESC
   `;
 
-  db.query(sql, [id], (err, result) => {
-    if (err) return res.status(500).json({ error: err.message });
-    res.json(result);
+  db.query(sql, [id, id], (err, result) => {
+    if (err) {
+      console.error("Error al obtener reuniones:", err);
+      return res.status(500).json({ error: err.message });
+    }
+    
+    // Procesamos las fechas para separar fecha y hora
+    const reuniones = result.map(r => ({
+      ...r,
+      hora: r.fecha ? new Date(r.fecha).toLocaleTimeString('es-ES', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      }) : null
+    }));
+    
+    res.json(reuniones);
   });
 });
+
+// POST - Crear nueva reunión
+app.post('/api/reuniones', (req, res) => {
+  const { profesor_id, alumno_id, fecha, hora, observaciones, estado } = req.body;
+  
+  // Combinamos fecha y hora en un datetime
+  const fechaHoraCompleta = `${fecha} ${hora}:00`;
+  
+  const sql = `
+    INSERT INTO reuniones (profesor_id, alumno_id, fecha, asunto, estado)
+    VALUES (?, ?, ?, ?, ?)
+  `;
+  
+  db.query(sql, [
+    profesor_id, 
+    alumno_id, 
+    fechaHoraCompleta,
+    observaciones || '', 
+    estado || 'pendiente'
+  ], (err, result) => {
+    if (err) {
+      console.error("Error al crear reunión:", err);
+      return res.status(500).json({ 
+        success: false, 
+        message: 'Error al crear la reunión',
+        error: err.message 
+      });
+    }
+    
+    res.status(201).json({
+      success: true,
+      message: 'Reunión creada correctamente',
+      id: result.insertId
+    });
+  });
+});
+
+// ============================================
+// ENDPOINT DE HORARIOS
+// ============================================
 
 app.get('/api/horarios/:profe_id', (req, res) => {
   const { profe_id } = req.params;
   
-  // Usamos 'profe_id' y 'dia' como indica tu SQL
   const sql = `
     SELECT h.id, h.dia, h.hora, m.nombre AS nombre_modulo, h.aula, h.observaciones
     FROM horarios h
@@ -157,6 +227,45 @@ app.get('/api/horarios/:profe_id', (req, res) => {
       console.error("Error en la consulta:", err);
       return res.status(500).json(err);
     }
+    res.json(results);
+  });
+});
+
+// GET - Obtener horarios de un alumno (AÑADIR después del endpoint de horarios del profesor)
+// GET - Obtener horarios de un alumno (SIN DUPLICADOS)
+app.get('/api/horarios/alumno/:id', (req, res) => {
+  const { id } = req.params;
+  
+  const sql = `
+    SELECT 
+      h.id,
+      h.dia,
+      h.hora,
+      h.aula,
+      h.observaciones,
+      m.nombre AS nombre_modulo,
+      m.nombre_eus AS nombre_modulo_eus,
+      u.nombre AS nombre_profesor,
+      u.apellidos AS apellidos_profesor,
+      c.nombre AS nombre_ciclo
+    FROM matriculaciones mat
+    INNER JOIN ciclos c ON c.id = mat.ciclo_id
+    INNER JOIN modulos m ON m.ciclo_id = mat.ciclo_id AND m.curso = mat.curso
+    INNER JOIN horarios h ON h.modulo_id = m.id
+    INNER JOIN users u ON u.id = h.profe_id
+    WHERE mat.alum_id = ?
+      AND m.id NOT IN (1, 2)  -- Excluir Tutorías y Guardias
+    GROUP BY h.dia, h.hora, h.aula
+    ORDER BY FIELD(h.dia, 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES'), h.hora
+  `;
+  
+  db.query(sql, [id], (err, results) => {
+    if (err) {
+      console.error("Error al obtener horarios del alumno:", err);
+      return res.status(500).json({ error: err.message });
+    }
+    
+    console.log(`✅ Horarios encontrados para alumno ${id}:`, results.length);
     res.json(results);
   });
 });
