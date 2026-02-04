@@ -3,7 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit , inject} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UsuarioService } from '../../services/usuarios';
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from "../../pipe/translate-pipe";
+
 
 declare var L: any;
 
@@ -15,7 +17,7 @@ interface CentroEducativo {
 @Component({
   selector: 'app-reuniones',
   standalone: true,
-  imports: [CommonModule, FormsModule,TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './reuniones.html',
   styleUrl: './reuniones.css',
 })
@@ -61,6 +63,7 @@ this.mitranslate.use(lang);
  
 
   constructor(
+    public translateService: TranslateService,
     private http: HttpClient, 
     private cdr: ChangeDetectorRef,
     private usuarioService: UsuarioService
